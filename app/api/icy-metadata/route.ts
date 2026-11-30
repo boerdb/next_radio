@@ -8,6 +8,7 @@ import {
 import { fetchSublimeNowPlaying } from "@/lib/sublimeMetadata";
 import { fetchTritonNowPlaying } from "@/lib/tritonMetadata";
 import { getStationById } from "@/lib/stations";
+import { fetchIcyStreamFormat } from "@/lib/streamFormat";
 import type { NowPlaying } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unknown station" }, { status: 400 });
   }
 
+  // Formaat tegelijk met de titel ophalen (wordt per stream een uur onthouden).
+  const formatPromise = fetchIcyStreamFormat(station.streamUrl).catch(() => null);
+  const respond = async (data: NowPlaying) =>
+    NextResponse.json({ ...data, format: await formatPromise });
+
   const fallback: NowPlaying = {
     artist: station.name,
     title: "Live",
@@ -31,7 +37,7 @@ export async function GET(request: NextRequest) {
     if (station.id === "sublime") {
       const sublime = await fetchSublimeNowPlaying();
       if (!sublime) {
-        return NextResponse.json(fallback);
+        return respond(fallback);
       }
 
       const result: NowPlaying = {
@@ -47,7 +53,7 @@ export async function GET(request: NextRequest) {
         isLive: false,
       };
 
-      return NextResponse.json(result);
+      return respond(result);
     }
 
     if (station.tritonMount) {
@@ -65,18 +71,18 @@ export async function GET(request: NextRequest) {
           ),
           isLive: false,
         };
-        return NextResponse.json(result);
+        return respond(result);
       }
     }
 
     const streamTitle = await fetchIcyStreamTitle(station.streamUrl);
 
     if (!streamTitle.trim()) {
-      return NextResponse.json(fallback);
+      return respond(fallback);
     }
 
     if (isLikelyNonMusicIcyTitle(streamTitle, station.name)) {
-      return NextResponse.json(fallback);
+      return respond(fallback);
     }
 
     const { artist, title } = parseArtistTitle(streamTitle, {
@@ -96,9 +102,9 @@ export async function GET(request: NextRequest) {
       isLive: false,
     };
 
-    return NextResponse.json(result);
+    return respond(result);
   } catch (err) {
     console.error(`ICY metadata error (${station.id}):`, err);
-    return NextResponse.json(fallback);
+    return respond(fallback);
   }
 }

@@ -16,4 +16,6 @@ export interface NowPlaying {
   title: string;
   art: string | null;
   isLive: boolean;
+  /** Uitzendformaat, bijv. "AAC-LC · 184 kbps" (onbekend: leeg). */
+  format?: string | null;
 }

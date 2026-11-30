@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { resolveArtwork } from "@/lib/artwork";
 import { parseLiveMetadataRaw } from "@/lib/liveMetadata";
 import { getStationById, LIVE_METADATA_URL } from "@/lib/stations";
+import { fetchLiveStreamFormat } from "@/lib/streamFormat";
 import { trackArtKey } from "@/lib/trackKey";
 import type { NowPlaying } from "@/lib/types";
 
@@ -20,6 +21,7 @@ function json(data: NowPlaying | null) {
 }
 
 export async function GET() {
+  const formatPromise = fetchLiveStreamFormat().catch(() => null);
   try {
     const res = await fetch(LIVE_METADATA_URL, {
       cache: "no-store",
@@ -37,7 +39,7 @@ export async function GET() {
     const trackKey = trackArtKey(displayArtist, displayTitle);
 
     if (trackKey === lastLiveTrackKey && lastLiveResult) {
-      return json(lastLiveResult);
+      return json({ ...lastLiveResult, format: await formatPromise });
     }
 
     const fallbackArt = getStationById("live")?.defaultArt ?? null;
@@ -56,7 +58,7 @@ export async function GET() {
     lastLiveTrackKey = trackKey;
     lastLiveResult = result;
 
-    return json(result);
+    return json({ ...result, format: await formatPromise });
   } catch {
     return json(null);
   }

@@ -99,7 +99,12 @@ export function NowPlayingCard({
           {artist}
         </p>
 
-        {station && <StatusLine loading={loading} isPlaying={isPlaying} />}
+        {station && (
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <StatusLine loading={loading} isPlaying={isPlaying} />
+            {nowPlaying?.format && <FormatChip format={nowPlaying.format} />}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -120,11 +125,19 @@ function StatusLine({
 
   return (
     <p
-      className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-[var(--text-muted)]"
+      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-[var(--text-muted)]"
       aria-live="polite"
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />
       {label}
+    </p>
+  );
+}
+
+function FormatChip({ format }: { format: string }) {
+  return (
+    <p className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium tabular-nums text-[var(--text-muted)]">
+      {format}
     </p>
   );
 }
