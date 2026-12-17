@@ -48,6 +48,8 @@ export function parseLiveMetadataRaw(raw: string): {
       if (meta) {
         return parseArtistTitleFromMetadata(String(meta));
       }
+      // Geldige JSON zonder titel = geen nummer; niet de JSON zelf als titel tonen.
+      return { artist: "", title: "" };
     } catch {
       /* fall through */
     }

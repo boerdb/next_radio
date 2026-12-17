@@ -12,6 +12,18 @@ export const dynamic = "force-dynamic";
 let lastLiveTrackKey = "";
 let lastLiveResult: NowPlaying | null = null;
 
+/**
+ * Valt de bron kort weg (herverbinden, time-out), dan meldt de stream geen titel.
+ * Zo lang blijft het laatste echte nummer staan in plaats van de standaardafbeelding.
+ */
+const TRACK_GRACE_MS = 60_000;
+let lastTrack: NowPlaying | null = null;
+let lastTrackSeenAt = 0;
+
+function recentTrack(): NowPlaying | null {
+  return Date.now() - lastTrackSeenAt < TRACK_GRACE_MS ? lastTrack : null;
+}
+
 // benswebradio.nl (de losse webspeler) haalt hier de hoes op: openbare gegevens,
 // dus elke herkomst mag lezen.
 function json(data: NowPlaying | null) {
@@ -29,16 +41,21 @@ export async function GET() {
     });
 
     if (!res.ok) {
-      return json(null);
+      return json(recentTrack());
     }
 
     const raw = await res.text();
     const { artist, title } = parseLiveMetadataRaw(raw);
+    if (!title) {
+      const recent = recentTrack();
+      if (recent) return json({ ...recent, format: await formatPromise });
+    }
     const displayArtist = artist || "Bens Web Radio Live";
     const displayTitle = title || "Live";
     const trackKey = trackArtKey(displayArtist, displayTitle);
 
     if (trackKey === lastLiveTrackKey && lastLiveResult) {
+      if (title) lastTrackSeenAt = Date.now();
       return json({ ...lastLiveResult, format: await formatPromise });
     }
 
@@ -57,9 +74,13 @@ export async function GET() {
 
     lastLiveTrackKey = trackKey;
     lastLiveResult = result;
+    if (title) {
+      lastTrack = result;
+      lastTrackSeenAt = Date.now();
+    }
 
     return json({ ...result, format: await formatPromise });
   } catch {
-    return json(null);
+    return json(recentTrack());
   }
 }
