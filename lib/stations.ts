@@ -17,6 +17,7 @@ export const LIVE_METADATA_URL =
   process.env.LIVE_METADATA_URL ??
   `${LIVE_STREAM_INTERNAL_BASE}/metadata`;
 
+/** Externe zenders bewust als AAC: Edge op Windows speelt hun mp3-streams soms niet af. */
 export const STATIONS: Station[] = [
   {
     id: "live",
@@ -28,7 +29,7 @@ export const STATIONS: Station[] = [
     id: "sublime",
     name: "Sublime FM",
     streamUrl:
-      "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3?dist=sublime_website",
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIMEAAC.aac?dist=sublime_website",
     defaultArt:
       "https://6nl7xj2ntppk.b-cdn.net/73cf20f2-a361-480b-bc2f-bec43b6a2bd5",
     playbackVolume: 0.75,
@@ -37,13 +38,13 @@ export const STATIONS: Station[] = [
     id: "npoblend",
     name: "NPO Blend",
     logo: "/stations/npo-blend.svg",
-    streamUrl: "https://icecast.omroep.nl/npoblend-bb-mp3",
+    streamUrl: "https://icecast.omroep.nl/npoblend-bb-aac",
   },
   {
     id: "radio10soul",
     name: "Radio 10 Soul & Jazz",
     streamUrl:
-      "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR04.mp3",
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/TLPSTR04AAC.aac",
     defaultArt: "/stations/radio10-soul.png",
     tritonMount: "TLPSTR04",
   },
@@ -51,19 +52,19 @@ export const STATIONS: Station[] = [
     id: "truernb181",
     name: "181.fm True R&B",
     logo: "/stations/181fm.png",
-    streamUrl: "https://listen.181fm.com/181-rnb_128k.mp3",
+    streamUrl: "https://listen.181fm.com/181-rnb_64k.aac",
   },
   {
     id: "gotradio-rnb",
     name: "GotRadio R&B Classics",
     logo: "/stations/gotradio-rnb.png",
-    streamUrl: "https://pureplay.cdnstream1.com/6023_128.mp3",
+    streamUrl: "https://pureplay.cdnstream1.com/6023_64.aac",
   },
   {
     id: "gotradio-urban",
     name: "Urban Lounge",
     logo: "/stations/gotradio-urban.png",
-    streamUrl: "https://pureplay.cdnstream1.com/6053_128.mp3",
+    streamUrl: "https://pureplay.cdnstream1.com/6053_64.aac",
   },
 ];
 
