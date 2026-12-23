@@ -268,8 +268,8 @@ button:disabled {
   animation: fade-in 200ms ease;
 }
 
+/* .eq-bar staat hier bewust niet bij: de balkjes laten zien dat er geluid speelt. */
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar,
   .live-dot,
   .album-art-enter,
   .sheet-enter,
